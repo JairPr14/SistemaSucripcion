@@ -1,75 +1,147 @@
 'use client';
 
-import Card from '@/components/common/Card';
-import Button from '@/components/common/Button';
+import { useState } from 'react';
+import ProductCard from '@/components/products/ProductCard';
+import { products, getFeaturedProducts } from '@/data/products';
+import { CATEGORIES, ProductCategory } from '@/types';
+import '@/styles/home.css';
+
+type FilterType = 'all' | ProductCategory;
 
 export default function Home() {
-  return (
-    <div className="container" style={{ padding: '2rem' }}>
-      {/* Hero Section */}
-      <section style={{ textAlign: 'center', marginBottom: '4rem', paddingTop: '3rem' }}>
-        <h1>Bienvenido a MyApp</h1>
-        <p style={{ fontSize: '1.125rem', marginBottom: '2rem' }}>
-          Una aplicación moderna construida con Next.js, TypeScript y componentes reutilizables
-        </p>
-        <Button onClick={() => window.location.href = '/productos'}>
-          Ver Productos
-        </Button>
-      </section>
+  const [activeFilter, setActiveFilter] = useState<FilterType>('all');
+  const featuredProducts = getFeaturedProducts();
+  
+  const filteredProducts = activeFilter === 'all' 
+    ? products 
+    : products.filter(p => p.category === activeFilter);
 
-      {/* Features Section */}
-      <section style={{ marginBottom: '4rem' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '3rem' }}>Características</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-          <Card
-            title="⚡ Rápido"
-            description="Construcción moderna con Next.js 14 para máximo desempeño y velocidad de carga"
-          />
-          <Card
-            title="🎨 Tema Dinámico"
-            description="Cambia entre modo claro y oscuro con un click. Tu preferencia se guarda automáticamente"
-          />
-          <Card
-            title="📱 Responsivo"
-            description="Diseño completamente responsivo que se adapta a cualquier dispositivo"
-          />
-          <Card
-            title="🔧 Componentes Reutilizables"
-            description="Componentes modulares y bien organizados para fácil mantenimiento"
-          />
-          <Card
-            title="🎯 TypeScript"
-            description="Código tipado para mayor seguridad y mejor experiencia de desarrollo"
-          />
-          <Card
-            title="🌈 CSS Modular"
-            description="CSS organizado por secciones para mejor mantenibilidad"
-          />
+  const filters: { key: FilterType; label: string; icon: string }[] = [
+    { key: 'all', label: 'Todos', icon: '🏠' },
+    { key: 'game-key', label: 'Keys de Juegos', icon: '🔑' },
+    { key: 'offline-account', label: 'Cuentas Offline', icon: '👤' },
+    { key: 'tech-service', label: 'Servicios Técnicos', icon: '🔧' },
+  ];
+
+  return (
+    <div className="home-page">
+      {/* Hero Section */}
+      <section className="hero-section">
+        <div className="hero-content">
+          <span className="hero-badge">🎮 Tu tienda de confianza</span>
+          <h1 className="hero-title">
+            Keys, Cuentas y <span className="gradient-text">Servicios</span> para Gamers
+          </h1>
+          <p className="hero-description">
+            Encuentra las mejores ofertas en keys de juegos, cuentas offline y servicios técnicos profesionales. 
+            Precios increíbles, entrega instantánea.
+          </p>
+          <div className="hero-stats">
+            <div className="stat">
+              <span className="stat-value">500+</span>
+              <span className="stat-label">Productos</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value">10K+</span>
+              <span className="stat-label">Clientes</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value">24/7</span>
+              <span className="stat-label">Soporte</span>
+            </div>
+          </div>
+        </div>
+        <div className="hero-decoration">
+          <div className="floating-card card-1">🎮</div>
+          <div className="floating-card card-2">🔑</div>
+          <div className="floating-card card-3">💻</div>
         </div>
       </section>
 
+      {/* Featured Products */}
+      <section className="featured-section">
+        <div className="section-header">
+          <h2>🔥 Productos Destacados</h2>
+          <p>Las mejores ofertas seleccionadas para ti</p>
+        </div>
+        <div className="products-grid featured-grid">
+          {featuredProducts.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section className="categories-section">
+        <div className="section-header">
+          <h2>📦 Nuestras Categorías</h2>
+          <p>Explora todo lo que tenemos para ofrecerte</p>
+        </div>
+        <div className="categories-grid">
+          {Object.entries(CATEGORIES).map(([key, category]) => (
+            <button
+              key={key}
+              className="category-card"
+              style={{ '--cat-color': category.color } as React.CSSProperties}
+              onClick={() => setActiveFilter(key as ProductCategory)}
+            >
+              <span className="category-icon">{category.icon}</span>
+              <h3>{category.label}</h3>
+              <span className="category-count">
+                {products.filter(p => p.category === key).length} productos
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* All Products */}
+      <section className="products-section">
+        <div className="section-header">
+          <h2>🛍️ Todos los Productos</h2>
+          <p>Encuentra exactamente lo que necesitas</p>
+        </div>
+
+        {/* Filters */}
+        <div className="filters-bar">
+          {filters.map(filter => (
+            <button
+              key={filter.key}
+              className={`filter-btn ${activeFilter === filter.key ? 'active' : ''}`}
+              onClick={() => setActiveFilter(filter.key)}
+            >
+              <span>{filter.icon}</span>
+              <span>{filter.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Products Grid */}
+        <div className="products-grid">
+          {filteredProducts.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+
+        {filteredProducts.length === 0 && (
+          <div className="no-products">
+            <span>😕</span>
+            <p>No hay productos en esta categoría</p>
+          </div>
+        )}
+      </section>
+
       {/* CTA Section */}
-      <section style={{ 
-        backgroundColor: 'var(--color-bg-secondary)', 
-        padding: '3rem 2rem',
-        borderRadius: '12px',
-        textAlign: 'center',
-        marginBottom: '3rem'
-      }}>
-        <h2>¿Listo para comenzar?</h2>
-        <p style={{ marginBottom: '2rem' }}>
-          Explora nuestros productos y descubre lo que podemos ofrecerte
-        </p>
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Button onClick={() => window.location.href = '/productos'}>
-            Ver Catálogo
-          </Button>
-          <Button 
-            variant="outline"
-            onClick={() => window.location.href = '/blog'}
+      <section className="cta-section">
+        <div className="cta-content">
+          <h2>¿Necesitas ayuda con tu PC?</h2>
+          <p>Nuestro equipo técnico está listo para ayudarte. Formateos, limpieza, diagnósticos y más.</p>
+          <button 
+            className="cta-btn"
+            onClick={() => setActiveFilter('tech-service')}
           >
-            Leer Blog
-          </Button>
+            Ver Servicios Técnicos
+          </button>
         </div>
       </section>
     </div>

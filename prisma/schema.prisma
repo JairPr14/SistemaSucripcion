@@ -1,0 +1,129 @@
+// Prisma Schema para Cejack Store
+// PostgreSQL con Docker
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== MODELOS ====================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  phone     String?
+  address   String?
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+
+  @@map("users")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  image       String?
+  category    Category
+  stock       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("products")
+}
+
+enum Category {
+  GAME_KEY
+  OFFLINE_ACCOUNT
+  TECH_SERVICE
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  total         Float
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod
+  paymentProof  String?
+  couponCode    String?
+  discount      Float         @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  YAPE
+  PLIN
+  TRANSFER
+  CASH
+}
+
+model OrderItem {
+  id                       String    @id @default(cuid())
+  orderId                  String
+  order                    Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productName              String
+  productPrice             Float
+  quantity                 Int       @default(1)
+  category                 Category
+  // Campos para entrega según categoría
+  deliveredKey             String?   // Para GAME_KEY
+  deliveredAccountEmail    String?   // Para OFFLINE_ACCOUNT
+  deliveredAccountPassword String?   // Para OFFLINE_ACCOUNT
+  appointmentDate          String?   // Para TECH_SERVICE
+  appointmentTime          String?   // Para TECH_SERVICE
+  appointmentPhone         String?   // Para TECH_SERVICE
+  isDelivered              Boolean   @default(false)
+  deliveredAt              DateTime?
+
+  @@map("order_items")
+}
+
+model Coupon {
+  id            String       @id @default(cuid())
+  code          String       @unique
+  discountType  DiscountType
+  discountValue Float
+  description   String?
+  minPurchase   Float        @default(0)
+  maxUses       Int?
+  usedCount     Int          @default(0)
+  expiresAt     DateTime?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+
+  @@map("coupons")
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}

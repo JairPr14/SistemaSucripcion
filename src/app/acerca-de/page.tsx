@@ -13,7 +13,7 @@ export default function AcercaDe() {
         <Card>
           <h2 style={{ marginTop: 0 }}>Nuestra Misión</h2>
           <p>
-            En MyApp, nos dedicamos a crear soluciones tecnológicas innovadoras que simplifican la vida
+            En Cejack, nos dedicamos a crear soluciones tecnológicas innovadoras que simplifican la vida
             de nuestros usuarios. Creemos que la tecnología debe ser accesible, intuitiva y potente.
           </p>
 

@@ -3,7 +3,7 @@ import "@/styles/globals.css";
 import { RootLayoutClient } from "./root-layout-client";
 
 export const metadata: Metadata = {
-  title: "MyApp - Tu Aplicación",
+  title: "Cejack - Tu Aplicación",
   description: "Una aplicación fullStack moderna con Next.js",
 };
 

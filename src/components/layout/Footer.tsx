@@ -71,7 +71,7 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>&copy; {currentYear} MyApp. Todos los derechos reservados.</p>
+        <p>&copy; {currentYear} Novtiq. Todos los derechos reservados.</p>
       </div>
     </footer>
   );
